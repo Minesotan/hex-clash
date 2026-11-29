@@ -105,6 +105,21 @@ public struct RectangleF
 /// <summary>System clipboard through SDL2 (shipped with MonoGame DesktopGL).</summary>
 public static class Clipboard
 {
+    // SDL2's file name differs per OS; map the "SDL2" import name to the right one.
+    static Clipboard()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(Clipboard).Assembly, (name, assembly, path) =>
+        {
+            if (name != "SDL2") return IntPtr.Zero;
+            string[] candidates = OperatingSystem.IsWindows() ? new[] { "SDL2.dll" }
+                : OperatingSystem.IsMacOS() ? new[] { "libSDL2-2.0.0.dylib", "libSDL2.dylib" }
+                : new[] { "libSDL2-2.0.so.0", "libSDL2.so" };
+            foreach (var candidate in candidates)
+                if (NativeLibrary.TryLoad(candidate, assembly, path, out var handle)) return handle;
+            return IntPtr.Zero;
+        });
+    }
+
     [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl)]
     private static extern IntPtr SDL_GetClipboardText();
 

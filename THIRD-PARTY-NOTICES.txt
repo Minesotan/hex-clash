@@ -6,14 +6,14 @@ MonoGame (MonoGame.Framework.DesktopGL)
 .NET Runtime
   MIT License - https://github.com/dotnet/runtime
 
-SDL2 (SDL2.dll)
+SDL2 (SDL2.dll / libSDL2-2.0.so.0)
   zlib License - https://www.libsdl.org
 
-OpenAL Soft (openal.dll)
+OpenAL Soft (openal.dll / libopenal.so)
   GNU Library General Public License v2 or later (LGPL).
   Source code: https://github.com/kcat/openal-soft
-  openal.dll is shipped as a separate, unmodified file and may be replaced with any
-  compatible build of OpenAL Soft.
+  The OpenAL library is shipped as a separate, unmodified file and may be replaced
+  with any compatible build of OpenAL Soft.
 
 FontStashSharp
   MIT License - https://github.com/FontStashSharp/FontStashSharp

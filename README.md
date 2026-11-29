@@ -1,7 +1,11 @@
 ﻿# Hex Clash
 
-A free hex-grid territory game for Windows, written in C# with MonoGame (.NET 8).
-Play against the computer, with a friend on one PC, or online peer-to-peer.
+A free hex-grid territory game for **Windows and Linux**, written in C# with MonoGame (.NET 8).
+Play against the computer, with a friend on one PC, or online peer-to-peer (Windows and Linux players can play each other).
+
+**Download:** [latest release](https://github.com/Minesotan/hex-clash/releases/latest).
+Windows: extract the zip and run `HexClash.exe`. Linux: extract the tar.gz and run `./HexClash`
+(needs OpenGL drivers, which every desktop distro ships; in WSL or a minimal install, add Mesa: `sudo apt install libgl1 libgl1-mesa-dri`).
 
 > "Hex Clash" is a working title. Rename it in one place: `HexGame.Title` in `src/HexClash/HexGame.cs`
 > (plus `Product` in `src/HexClash/HexClash.csproj`).
@@ -12,15 +16,16 @@ Play against the computer, with a friend on one PC, or online peer-to-peer.
 dotnet run --project src/HexClash
 ```
 
-## Build the release zip
+## Build the release packages
 
 ```
-dotnet publish src/HexClash/HexClash.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist/HexClash
+powershell -ExecutionPolicy Bypass -File build-release.ps1
 ```
 
-Then copy `PLAYER-README.txt` (as `README.txt`), `THIRD-PARTY-NOTICES.txt` and `src/HexClash/Assets/Fonts/OFL.txt`
-into `dist/HexClash` and zip the folder. Players need nothing installed. `openal.dll` and `SDL2.dll` stay as
-separate files on purpose (OpenAL Soft is LGPL and must remain replaceable).
+Produces `dist/HexClash-win64.zip` and `dist/HexClash-linux-x64.tar.gz` (self-contained, nothing for players to
+install), each with the README, LICENSE, NOTICE and third-party notices. The Linux tarball is created through WSL
+when available so the executable bit is preserved. The SDL2 and OpenAL libraries stay as separate files on purpose
+(OpenAL Soft is LGPL and must remain replaceable).
 
 ## Rules
 
@@ -56,5 +61,14 @@ All artwork and sound are generated in code at startup; the only bundled asset i
 | `HEXCLASH_DEBUG=computer\|local\|online\|howto\|settings\|host\|join:ADDRESS` | Open that screen directly |
 | `HEXCLASH_AUTOPLAY=1` | In online games the local side plays itself and accepts rematches (network soak test) |
 | `HEXCLASH_LOG=path` | Append every move/result to a file (compare two peers' logs) |
+| `HEXCLASH_SCREENSHOT=path.png` | Save the rendered frame ~3 s after start (verifies rendering on Linux/VMs) |
+| `HEXCLASH_NO_MSAA=1` | Start without anti-aliasing (the game also falls back automatically if the driver lacks it) |
 
 Example two-instance test on one PC: start one copy with `HEXCLASH_DEBUG=host`, another with `HEXCLASH_DEBUG=join:127.0.0.1`.
+
+## License & credit
+
+Licensed under the [Apache License 2.0](LICENSE). You are free to use, modify and redistribute Hex Clash,
+provided you credit Rod Morabito as the original author, link back to this repository, and keep the
+[NOTICE](NOTICE) file with any redistribution. Third-party components keep their own licenses: see
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) (the Rajdhani font is SIL OFL 1.1, OpenAL Soft is LGPL).

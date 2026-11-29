@@ -11,7 +11,9 @@
     <TieredPGO>true</TieredPGO>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Icon.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
+    <!-- No culture data needed; avoids a libicu dependency on Linux. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
     <Product>Hex Clash</Product>
   </PropertyGroup>
 

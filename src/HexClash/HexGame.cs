@@ -39,13 +39,13 @@ public sealed class HexGame : Game
         }
     }
 
-    public HexGame()
+    public HexGame(bool multisample = true)
     {
         _graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = 1280,
             PreferredBackBufferHeight = 800,
-            PreferMultiSampling = true,
+            PreferMultiSampling = multisample,
             SynchronizeWithVerticalRetrace = true,
             HardwareModeSwitch = false, // borderless fullscreen
         };
@@ -213,6 +213,35 @@ public sealed class HexGame : Game
         Batch.Draw(Tex.Background, new Rectangle(0, 0, Width, Height), Color.White);
         _screen?.Draw();
         Batch.End();
+        DebugCaptureFrame();
         base.Draw(gameTime);
+    }
+
+    /// <summary>
+    /// Developer switch HEXCLASH_SCREENSHOT=path.png: saves the rendered frame ~3 s after start
+    /// (platform-independent, used to verify rendering on Linux/VMs).
+    /// </summary>
+    private static readonly string? DebugScreenshotPath = Environment.GetEnvironmentVariable("HEXCLASH_SCREENSHOT");
+    private bool _debugCaptured;
+
+    private void DebugCaptureFrame()
+    {
+        if (DebugScreenshotPath == null || _debugCaptured || NowMs < 3000) return;
+        _debugCaptured = true;
+        try
+        {
+            int w = GraphicsDevice.PresentationParameters.BackBufferWidth;
+            int h = GraphicsDevice.PresentationParameters.BackBufferHeight;
+            var pixels = new Color[w * h];
+            GraphicsDevice.GetBackBufferData(pixels);
+            using var tex = new Texture2D(GraphicsDevice, w, h);
+            tex.SetData(pixels);
+            using var file = File.Create(DebugScreenshotPath);
+            tex.SaveAsPng(file, w, h);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Screenshot failed: " + ex.Message);
+        }
     }
 }
